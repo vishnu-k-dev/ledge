@@ -1,5 +1,7 @@
 # Ledge
 
+[![CI](https://github.com/vishnu-k-dev/ledge/actions/workflows/ci.yml/badge.svg)](https://github.com/vishnu-k-dev/ledge/actions/workflows/ci.yml)
+
 **Go-powered financial transaction engine implementing double-entry bookkeeping, atomic transfers,
 idempotent APIs, concurrency-safe balance management and ledger reconciliation on PostgreSQL.**
 
