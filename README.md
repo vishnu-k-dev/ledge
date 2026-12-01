@@ -30,6 +30,12 @@ docker compose up --build
 
 That starts PostgreSQL 16 and the app. Migrations run on boot, and the API is on `http://localhost:8080`.
 
+Open **http://localhost:8080/** for the demo console: open accounts, deposit, withdraw and transfer;
+resend a request with the same `Idempotency-Key` and watch it replay instead of moving money twice;
+fire N concurrent withdrawals at one account and see exactly as many succeed as the balance covers;
+expand any transaction into its DEBIT/CREDIT entries; and run reconciliation live.
+It's one embedded HTML file ([internal/api/ui/index.html](internal/api/ui/index.html)) with no build step and no JS dependencies.
+
 ```bash
 # Open two accounts (Alice starts with ₹1,000.00)
 ALICE=$(curl -s -X POST localhost:8080/api/v1/accounts -H 'Content-Type: application/json' \

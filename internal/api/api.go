@@ -2,6 +2,7 @@
 package api
 
 import (
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,11 @@ import (
 
 	"ledge/internal/ledger"
 )
+
+// indexHTML is the single-file demo console served at "/".
+//
+//go:embed ui/index.html
+var indexHTML []byte
 
 type handler struct{ svc *ledger.Service }
 
@@ -32,6 +38,7 @@ func NewRouter(svc *ledger.Service) http.Handler {
 	r.NoMethod(func(c *gin.Context) { fail(c, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "method not allowed") })
 
 	h := handler{svc}
+	r.GET("/", func(c *gin.Context) { c.Data(http.StatusOK, "text/html; charset=utf-8", indexHTML) })
 	r.GET("/health", h.health)
 	r.GET("/metrics", gin.WrapH(m.handler()))
 	r.Any("/debug/pprof/*any", gin.WrapH(http.DefaultServeMux))
