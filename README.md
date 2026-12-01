@@ -30,11 +30,12 @@ docker compose up --build
 
 That starts PostgreSQL 16 and the app. Migrations run on boot, and the API is on `http://localhost:8080`.
 
-Open **http://localhost:8080/** for the demo console: open accounts, deposit, withdraw and transfer;
-resend a request with the same `Idempotency-Key` and watch it replay instead of moving money twice;
-fire N concurrent withdrawals at one account and see exactly as many succeed as the balance covers;
-expand any transaction into its DEBIT/CREDIT entries; and run reconciliation live.
-It's one embedded HTML file ([internal/api/ui/index.html](internal/api/ui/index.html)) with no build step and no JS dependencies.
+Open **http://localhost:8080/** for the console: an overview with total balance and recent activity,
+accounts with per-account history and ledger entries, filterable transactions with a DEBIT/CREDIT drawer,
+deposit/withdraw/transfer forms, and a live reconciliation view. Every money form sends one `Idempotency-Key`
+per intended operation, so double clicks and retries after a timeout can't move money twice.
+It's three embedded files in [internal/api/ui/](internal/api/ui/) (vanilla JS, hash routing): no build step, no dependencies.
+There's no authentication yet; everything runs as a fixed demo workspace.
 
 ```bash
 # Open two accounts (Alice starts with ₹1,000.00)

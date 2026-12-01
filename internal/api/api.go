@@ -2,7 +2,7 @@
 package api
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,10 +17,10 @@ import (
 	"ledge/internal/ledger"
 )
 
-// indexHTML is the single-file demo console served at "/".
+// ui is the console served at "/" (index.html) and "/ui/*" (assets).
 //
-//go:embed ui/index.html
-var indexHTML []byte
+//go:embed ui
+var ui embed.FS
 
 type handler struct{ svc *ledger.Service }
 
@@ -38,7 +38,12 @@ func NewRouter(svc *ledger.Service) http.Handler {
 	r.NoMethod(func(c *gin.Context) { fail(c, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "method not allowed") })
 
 	h := handler{svc}
-	r.GET("/", func(c *gin.Context) { c.Data(http.StatusOK, "text/html; charset=utf-8", indexHTML) })
+	index, _ := ui.ReadFile("ui/index.html") // FileFromFS would redirect */index.html to ./
+	r.GET("/", func(c *gin.Context) { c.Data(http.StatusOK, "text/html; charset=utf-8", index) })
+	r.GET("/ui/:file", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-cache") // embedded files carry no mtime, so force revalidation
+		c.FileFromFS("ui/"+c.Param("file"), http.FS(ui))
+	})
 	r.GET("/health", h.health)
 	r.GET("/metrics", gin.WrapH(m.handler()))
 	r.Any("/debug/pprof/*any", gin.WrapH(http.DefaultServeMux))
