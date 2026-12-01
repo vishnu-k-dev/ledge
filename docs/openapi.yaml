@@ -1,0 +1,533 @@
+openapi: 3.1.0
+info:
+  title: Ledge API
+  version: 1.0.0
+  description: |
+    Double-entry ledger engine. Amounts are integer paise (INR). Every response is wrapped in an
+    envelope and carries `X-Request-ID`. POST /transactions/* require `Idempotency-Key`.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: accounts
+  - name: transactions
+  - name: ledger
+  - name: ops
+
+paths:
+  /api/v1/accounts:
+    post:
+      tags: [accounts]
+      summary: Create an account
+      operationId: createAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAccountRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/Account' }
+        '400': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    get:
+      tags: [accounts]
+      summary: List customer accounts (newest first)
+      operationId: listAccounts
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/AccountStatus' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Accounts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountListEnvelope' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/accounts/{id}:
+    get:
+      tags: [accounts]
+      summary: Get an account
+      operationId: getAccount
+      parameters: [{ $ref: '#/components/parameters/AccountID' }]
+      responses:
+        '200': { $ref: '#/components/responses/Account' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/accounts/{id}/balance:
+    get:
+      tags: [accounts]
+      summary: Get an account balance
+      operationId: getBalance
+      parameters: [{ $ref: '#/components/parameters/AccountID' }]
+      responses:
+        '200':
+          description: Balance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Balance' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/accounts/{id}/status:
+    patch:
+      tags: [accounts]
+      summary: Activate or deactivate an account
+      operationId: setAccountStatus
+      parameters: [{ $ref: '#/components/parameters/AccountID' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/AccountStatus' }
+      responses:
+        '200': { $ref: '#/components/responses/Account' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/accounts/{id}/ledger:
+    get:
+      tags: [accounts]
+      summary: Ledger entries for an account (newest first)
+      operationId: getAccountLedger
+      parameters:
+        - $ref: '#/components/parameters/AccountID'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Entries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EntryListEnvelope' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/transactions/deposit:
+    post:
+      tags: [transactions]
+      summary: Deposit (DEBIT clearing, CREDIT customer)
+      operationId: deposit
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SingleAccountMoveRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/Transaction' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /api/v1/transactions/withdraw:
+    post:
+      tags: [transactions]
+      summary: Withdraw (DEBIT customer, CREDIT clearing)
+      operationId: withdraw
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SingleAccountMoveRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/Transaction' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /api/v1/transactions/transfer:
+    post:
+      tags: [transactions]
+      summary: Transfer (DEBIT sender, CREDIT receiver)
+      operationId: transfer
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransferRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/Transaction' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /api/v1/transactions:
+    get:
+      tags: [transactions]
+      summary: List transactions
+      operationId: listTransactions
+      parameters:
+        - name: account_id
+          in: query
+          description: Sender or receiver
+          schema: { type: string, format: uuid }
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/TransactionType' }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [desc, asc], default: desc }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Transactions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TransactionListEnvelope' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/transactions/{id}:
+    get:
+      tags: [transactions]
+      summary: Get a transaction with its entries
+      operationId: getTransaction
+      parameters: [{ $ref: '#/components/parameters/TransactionID' }]
+      responses:
+        '200': { $ref: '#/components/responses/Transaction' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/transactions/{id}/ledger:
+    get:
+      tags: [transactions]
+      summary: Ledger entries of a transaction
+      operationId: getTransactionLedger
+      parameters: [{ $ref: '#/components/parameters/TransactionID' }]
+      responses:
+        '200':
+          description: Entries
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [items]
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/Entry' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/ledger/reconciliation:
+    get:
+      tags: [ledger]
+      summary: Read-only reconciliation of the whole ledger
+      operationId: reconcile
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ReconciliationReport' }
+
+  /health:
+    get:
+      tags: [ops]
+      summary: Liveness + database ping
+      operationId: health
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+        '503':
+          description: Database unreachable
+
+  /metrics:
+    get:
+      tags: [ops]
+      summary: Prometheus metrics
+      operationId: metrics
+      responses:
+        '200':
+          description: Prometheus text exposition format
+          content:
+            text/plain:
+              schema: { type: string }
+
+components:
+  parameters:
+    AccountID:
+      name: id
+      in: path
+      required: true
+      description: Malformed UUIDs return 404 ACCOUNT_NOT_FOUND
+      schema: { type: string, format: uuid }
+    TransactionID:
+      name: id
+      in: path
+      required: true
+      description: Malformed UUIDs return 404 TRANSACTION_NOT_FOUND
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Same key + same payload replays the original response (Idempotent-Replayed true); different payload → 409.
+      schema: { type: string, maxLength: 255 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+
+  headers:
+    XRequestID:
+      description: Request id (echoed if sent)
+      schema: { type: string }
+    IdempotentReplayed:
+      description: Present and "true" when the response is a replay
+      schema: { type: string, enum: ['true'] }
+
+  responses:
+    Account:
+      description: Account
+      headers:
+        X-Request-ID: { $ref: '#/components/headers/XRequestID' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Account' }
+    Transaction:
+      description: Transaction with entries
+      headers:
+        X-Request-ID: { $ref: '#/components/headers/XRequestID' }
+        Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Transaction' }
+    Error:
+      description: Error
+      headers:
+        X-Request-ID: { $ref: '#/components/headers/XRequestID' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+
+  schemas:
+    Paise:
+      type: integer
+      format: int64
+      minimum: 1
+      maximum: 10000000000000
+    AccountStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+    TransactionType:
+      type: string
+      enum: [DEPOSIT, WITHDRAWAL, TRANSFER]
+
+    SuccessEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { const: true }
+        data: {}
+    ErrorEnvelope:
+      type: object
+      required: [success, error]
+      properties:
+        success: { const: false }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - IDEMPOTENCY_KEY_REQUIRED
+                - SAME_ACCOUNT
+                - ACCOUNT_NOT_FOUND
+                - TRANSACTION_NOT_FOUND
+                - IDEMPOTENCY_KEY_REUSED
+                - INSUFFICIENT_FUNDS
+                - ACCOUNT_INACTIVE
+                - INTERNAL_ERROR
+            message: { type: string }
+
+    CreateAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        initial_balance_paise: { $ref: '#/components/schemas/Paise' }
+    SingleAccountMoveRequest:
+      type: object
+      additionalProperties: false
+      required: [account_id, amount_paise]
+      properties:
+        account_id: { type: string, format: uuid }
+        amount_paise: { $ref: '#/components/schemas/Paise' }
+        description: { type: string }
+    TransferRequest:
+      type: object
+      additionalProperties: false
+      required: [from_account_id, to_account_id, amount_paise]
+      properties:
+        from_account_id: { type: string, format: uuid }
+        to_account_id: { type: string, format: uuid }
+        amount_paise: { $ref: '#/components/schemas/Paise' }
+        description: { type: string }
+
+    Account:
+      type: object
+      required: [id, name, currency, balance_paise, status, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        currency: { const: INR }
+        balance_paise: { type: integer, format: int64 }
+        status: { $ref: '#/components/schemas/AccountStatus' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Balance:
+      type: object
+      required: [account_id, balance_paise, currency]
+      properties:
+        account_id: { type: string, format: uuid }
+        balance_paise: { type: integer, format: int64 }
+        currency: { const: INR }
+    Entry:
+      type: object
+      required: [id, transaction_id, account_id, entry_type, amount_paise, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        transaction_id: { type: string, format: uuid }
+        account_id: { type: string, format: uuid }
+        entry_type: { type: string, enum: [DEBIT, CREDIT] }
+        amount_paise: { type: integer, format: int64 }
+        created_at: { type: string, format: date-time }
+    Transaction:
+      type: object
+      required: [id, reference, type, amount_paise, status, description, from_account_id, to_account_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+        type: { $ref: '#/components/schemas/TransactionType' }
+        amount_paise: { type: integer, format: int64 }
+        status: { const: COMPLETED }
+        description: { type: string }
+        from_account_id: { type: [string, 'null'], format: uuid }
+        to_account_id: { type: [string, 'null'], format: uuid }
+        created_at: { type: string, format: date-time }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/Entry' }
+
+    ListMeta:
+      type: object
+      required: [items, limit, offset]
+      properties:
+        items: { type: array }
+        limit: { type: integer }
+        offset: { type: integer }
+    AccountListEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              allOf:
+                - $ref: '#/components/schemas/ListMeta'
+                - type: object
+                  properties:
+                    items: { type: array, items: { $ref: '#/components/schemas/Account' } }
+    EntryListEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              allOf:
+                - $ref: '#/components/schemas/ListMeta'
+                - type: object
+                  properties:
+                    items: { type: array, items: { $ref: '#/components/schemas/Entry' } }
+    TransactionListEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              allOf:
+                - $ref: '#/components/schemas/ListMeta'
+                - type: object
+                  properties:
+                    items: { type: array, items: { $ref: '#/components/schemas/Transaction' } }
+
+    ReconciliationAccount:
+      type: object
+      required: [account_id, name, kind, stored_balance, calculated_balance, difference, status]
+      properties:
+        account_id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [CUSTOMER, SYSTEM] }
+        stored_balance: { type: integer, format: int64, description: 'SYSTEM: sum of customer stored balances' }
+        calculated_balance: { type: integer, format: int64, description: Derived from ledger entries }
+        difference: { type: integer, format: int64 }
+        status: { type: string, enum: [MATCH, MISMATCH] }
+    ReconciliationReport:
+      type: object
+      required: [status, checked_at, total_debits_paise, total_credits_paise, accounts,
+                 unbalanced_transactions, transactions_without_entries, amount_mismatches, duplicate_entries]
+      properties:
+        status: { type: string, enum: [OK, MISMATCH] }
+        checked_at: { type: string, format: date-time }
+        total_debits_paise: { type: integer, format: int64 }
+        total_credits_paise: { type: integer, format: int64 }
+        accounts:
+          type: array
+          items: { $ref: '#/components/schemas/ReconciliationAccount' }
+        unbalanced_transactions: { type: array, items: { type: string, format: uuid } }
+        transactions_without_entries: { type: array, items: { type: string, format: uuid } }
+        amount_mismatches: { type: array, items: { type: string, format: uuid } }
+        duplicate_entries: { type: array, items: { type: string, format: uuid } }

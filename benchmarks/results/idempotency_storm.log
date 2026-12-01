@@ -1,0 +1,46 @@
+﻿
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.999' rate=100.00%
+
+    http_req_duration{name:deposit}
+    ✓ 'p(95)<1000' p(95)=31.26ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4002    1393.716392/s
+    checks_succeeded...: 100.00% 4002 out of 4002
+    checks_failed......: 0.00%   0 out of 4002
+
+    ✓ storm 201
+    ✓ exactly one effect per key
+    ✓ reconciliation OK
+
+    CUSTOM
+    idempotent_replays.............: 3980   1386.054782/s
+
+    HTTP
+    http_req_duration..............: avg=15.59ms med=13.4ms  p(95)=31.29ms p(99)=48.61ms max=2.5s   
+      { expected_response:true }...: avg=15.59ms med=13.4ms  p(95)=31.29ms p(99)=48.61ms max=2.5s   
+      { name:deposit }.............: avg=14.98ms med=13.41ms p(95)=31.26ms p(99)=48.58ms max=67.51ms
+    http_req_failed................: 0.00%  0 out of 4003
+    http_reqs......................: 4003   1394.064647/s
+
+    EXECUTION
+    iteration_duration.............: avg=15.98ms med=14.1ms  p(95)=34.99ms p(99)=50.68ms max=71.59ms
+    iterations.....................: 4000   1393.019882/s
+    vus............................: 0      min=0         max=0  
+    vus_max........................: 200    min=200       max=200
+
+    NETWORK
+    data_received..................: 4.0 MB 1.4 MB/s
+    data_sent......................: 1.0 MB 357 kB/s
+
+
+

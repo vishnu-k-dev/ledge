@@ -1,0 +1,55 @@
+﻿
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:balance}
+    ✓ 'p(95)<100' p(95)=19.18ms
+
+    http_req_duration{name:deposit}
+    ✓ 'p(95)<250' p(95)=40.42ms
+
+    http_req_duration{name:transfer}
+    ✓ 'p(95)<300' p(95)=44.69ms
+
+    http_req_duration{name:withdraw}
+    ✓ 'p(95)<250' p(95)=40.68ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 248922  4030.53836/s
+    checks_succeeded...: 100.00% 248922 out of 248922
+    checks_failed......: 0.00%   0 out of 248922
+
+    ✓ balance 200
+    ✓ write 201 or 422
+    ✓ reconciliation OK
+
+    HTTP
+    http_req_duration..............: avg=23.86ms med=22.43ms p(95)=41.11ms p(99)=55.45ms max=1.14s   
+      { expected_response:true }...: avg=23.86ms med=22.43ms p(95)=41.11ms p(99)=55.45ms max=1.14s   
+      { name:balance }.............: avg=12.8ms  med=12.02ms p(95)=19.18ms p(99)=29.1ms  max=120.04ms
+      { name:deposit }.............: avg=25.07ms med=23.17ms p(95)=40.42ms p(99)=54.51ms max=166.74ms
+      { name:transfer }............: avg=26.87ms med=24.61ms p(95)=44.69ms p(99)=59.83ms max=196.54ms
+      { name:withdraw }............: avg=25.11ms med=23.22ms p(95)=40.68ms p(99)=54.78ms max=161.39ms
+    http_req_failed................: 0.00%  0 out of 249122
+    http_reqs......................: 249122 4033.776755/s
+
+    EXECUTION
+    iteration_duration.............: avg=24.08ms med=22.64ms p(95)=41.36ms p(99)=55.71ms max=208.64ms
+    iterations.....................: 248921 4030.522168/s
+    vus............................: 0      min=0           max=100
+    vus_max........................: 100    min=100         max=100
+
+    NETWORK
+    data_received..................: 214 MB 3.5 MB/s
+    data_sent......................: 68 MB  1.1 MB/s
+
+
+

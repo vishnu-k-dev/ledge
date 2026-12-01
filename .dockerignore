@@ -1,0 +1,12 @@
+.git
+.claude
+bin
+*.exe
+.env
+docs
+benchmarks
+tests
+README.md
+Makefile
+docker-compose.yml
+Dockerfile

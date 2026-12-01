@@ -1,0 +1,47 @@
+﻿
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:deposit}
+    ✓ 'p(95)<500' p(95)=132.23ms
+
+    http_req_duration{name:withdraw}
+    ✓ 'p(95)<500' p(95)=129.64ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 54224   1716.715455/s
+    checks_succeeded...: 100.00% 54224 out of 54224
+    checks_failed......: 0.00%   0 out of 54224
+
+    ✓ write 201 or 422
+    ✓ 422 is INSUFFICIENT_FUNDS
+    ✓ reconciliation OK
+
+    HTTP
+    http_req_duration..............: avg=55.23ms med=39.15ms p(95)=131.18ms p(99)=234.47ms max=1.46s   
+      { expected_response:true }...: avg=55.23ms med=39.15ms p(95)=131.18ms p(99)=234.47ms max=1.46s   
+      { name:deposit }.............: avg=55.25ms med=39.1ms  p(95)=132.23ms p(99)=232.14ms max=832.32ms
+      { name:withdraw }............: avg=55.16ms med=39.21ms p(95)=129.64ms p(99)=235.5ms  max=874.21ms
+    http_req_failed................: 0.00% 0 out of 54214
+    http_reqs......................: 54214 1716.398858/s
+
+    EXECUTION
+    iteration_duration.............: avg=55.38ms med=39.31ms p(95)=131.34ms p(99)=234.61ms max=874.34ms
+    iterations.....................: 54208 1716.208899/s
+    vus............................: 0     min=0          max=100
+    vus_max........................: 100   min=100        max=100
+
+    NETWORK
+    data_received..................: 51 MB 1.6 MB/s
+    data_sent......................: 15 MB 463 kB/s
+
+
+

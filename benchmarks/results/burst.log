@@ -1,0 +1,47 @@
+﻿
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:burst_1000}
+    ✓ 'p(95)<2000' p(95)=309.25ms
+
+    http_req_duration{scenario:burst_500}
+    ✓ 'p(95)<1000' p(95)=171.85ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7502    226.731437/s
+    checks_succeeded...: 100.00% 7502 out of 7502
+    checks_failed......: 0.00%   0 out of 7502
+
+    ✓ write 201 or 422
+    ✓ pool total conserved
+    ✓ reconciliation OK
+
+    HTTP
+    http_req_duration..............: avg=213.67ms med=271.52ms p(95)=302.04ms p(99)=332.22ms max=1.15s   
+      { expected_response:true }...: avg=213.67ms med=271.52ms p(95)=302.04ms p(99)=332.22ms max=1.15s   
+      { scenario:burst_1000 }......: avg=261.71ms med=281.08ms p(95)=309.25ms p(99)=340.34ms max=445.83ms
+      { scenario:burst_500 }.......: avg=134.21ms med=141.68ms p(95)=171.85ms p(99)=195.13ms max=239.54ms
+    http_req_failed................: 0.00%  0 out of 7701
+    http_reqs......................: 7701   232.745774/s
+
+    EXECUTION
+    iteration_duration.............: avg=227.8ms  med=274.94ms p(95)=307.8ms  p(99)=352.16ms max=451.29ms
+    iterations.....................: 7500   226.670991/s
+    vus............................: 0      min=0         max=1000
+    vus_max........................: 1500   min=1500      max=1500
+
+    NETWORK
+    data_received..................: 7.5 MB 227 kB/s
+    data_sent......................: 2.5 MB 76 kB/s
+
+
+

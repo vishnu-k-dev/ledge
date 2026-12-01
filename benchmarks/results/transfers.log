@@ -1,0 +1,43 @@
+﻿
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:transfer}
+    ✓ 'p(95)<300' p(95)=76.62ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 168700  2678.554434/s
+    checks_succeeded...: 100.00% 168700 out of 168700
+    checks_failed......: 0.00%   0 out of 168700
+
+    ✓ write 201 or 422
+    ✓ pool total conserved
+    ✓ reconciliation OK
+
+    HTTP
+    http_req_duration..............: avg=35.37ms med=26.42ms p(95)=76.59ms p(99)=190.99ms max=2.74s   
+      { expected_response:true }...: avg=35.37ms med=26.42ms p(95)=76.59ms p(99)=190.99ms max=2.74s   
+      { name:transfer }............: avg=35.37ms med=26.42ms p(95)=76.62ms p(99)=190.99ms max=927.96ms
+    http_req_failed................: 0.00%  0 out of 168799
+    http_reqs......................: 168799 2680.126318/s
+
+    EXECUTION
+    iteration_duration.............: avg=35.55ms med=26.6ms  p(95)=76.83ms p(99)=191.17ms max=929.78ms
+    iterations.....................: 168698 2678.522679/s
+    vus............................: 0      min=0           max=100
+    vus_max........................: 100    min=100         max=100
+
+    NETWORK
+    data_received..................: 166 MB 2.6 MB/s
+    data_sent......................: 56 MB  893 kB/s
+
+
+
